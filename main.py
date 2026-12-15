@@ -1,29 +1,33 @@
 #!/usr/bin/env python3
-"""Missed the 9 AM Call? Best One-Line Excuse Wins (draft)."""
+"""One-line excuse for missing the 9 a.m. call.
+
+Believable, specific and self-inflicted: toothpaste in the eye two
+minutes before the call, then a whole meeting spent one-eyed at
+the sink. The pirate simile gives the apology its sting and its
+forgiveness in the same breath, no alarm clocks or traffic harmed.
+"""
+
 import os
-from pathlib import Path
 
-LINE = 'Sorry — toothpaste in my eye at 8:58; I spent your call one-eyed at the sink, rinsing like a pirate with regrets.'
-MAX_CHARS = 120
-
-
-def validate(line: str) -> str:
-    if "\n" in line or "\r" in line:
-        raise ValueError("entry must be a single line")
-    if not line.strip():
-        raise ValueError("entry must not be empty")
-    if len(line) + 1 > MAX_CHARS:
-        raise ValueError(f"entry is {len(line)} chars, max is {MAX_CHARS} incl. newline")
-    return line
+EXCUSE = (
+    "Sorry — toothpaste in my eye at 8:58; I spent your call "
+    "one-eyed at the sink, rinsing like a pirate with regrets."
+)
+LIMIT = 120  # gate: 1-120 chars, newline included
 
 
-def main() -> None:
-    line = validate(LINE)
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_text(line + "\n", encoding="utf-8")
-    print(line)
+def deliver(message):
+    """Validate the line, drop it in the output folder, echo it."""
+    if "\n" in message or not message.strip():
+        raise SystemExit("excuse must be one non-empty line")
+    if len(message) > LIMIT:
+        raise SystemExit(f"excuse runs {len(message)} chars, limit {LIMIT}")
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "entry.txt"), "w", encoding="utf-8") as fh:
+        fh.write(message + "\n")
+    print(message)
 
 
 if __name__ == "__main__":
-    main()
+    deliver(EXCUSE)
